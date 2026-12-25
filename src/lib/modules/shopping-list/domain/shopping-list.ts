@@ -19,12 +19,13 @@ function isBringText(value: string): boolean {
 	return value === sanitizeShoppingListText(value);
 }
 
-const bringTextSchema = (maximum: number) => z.string().trim().max(maximum).refine(isBringText);
+const storedTextSchema = (maximum: number) => z.string().trim().max(maximum);
+const bringTextSchema = (maximum: number) => storedTextSchema(maximum).refine(isBringText);
 
 export const shoppingListItemSchema = z.object({
-	sourceName: bringTextSchema(100).pipe(z.string().min(1)),
-	name: bringTextSchema(100).pipe(z.string().min(1)),
-	specification: bringTextSchema(120)
+	sourceName: storedTextSchema(100).pipe(z.string().min(1)),
+	name: storedTextSchema(100).pipe(z.string().min(1)),
+	specification: storedTextSchema(120)
 });
 
 export const shoppingListSnapshotSchema = z.object({

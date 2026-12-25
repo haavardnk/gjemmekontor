@@ -27,6 +27,27 @@ describe('shopping list', (): void => {
 		expect(snapshot.items.map((item) => item.name)).toEqual(['Øl', 'Appelsin', 'Ål']);
 	});
 
+	test('accepts text written directly in Bring that the app cannot send', (): void => {
+		const items = [
+			{ sourceName: 'Butter', name: 'Smør', specification: '1 + Usaltet' },
+			{ sourceName: 'Salt & pepper', name: 'Salt & pepper', specification: '1 = nok' }
+		];
+
+		const snapshot = shoppingListSnapshotSchema.safeParse({
+			listUuid: 'trip-list',
+			listName: 'Geilo 2026 🍾🎇',
+			items,
+			recentItems: items,
+			fetchedAt: '2026-12-25T10:00:00.000Z'
+		});
+
+		expect(snapshot.data?.items).toEqual(items);
+		expect(
+			editShoppingListItemSchema.safeParse({ sourceName: 'Butter', specification: '1 + Usaltet' })
+				.success
+		).toBe(false);
+	});
+
 	test('trims valid mutations and rejects unknown fields', (): void => {
 		expect(addShoppingListItemSchema.parse({ name: ' Melk ', specification: ' 2 liter ' })).toEqual(
 			{
